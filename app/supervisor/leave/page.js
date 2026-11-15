@@ -28,6 +28,12 @@ export default function SupervisorLeaveApprovalPage() {
     const [user, setUser] = useState(null);
     const [leaves, setLeaves] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    // Approved leaves that are still open (office boy is off duty / about to be).
+    const [approvedLeaves, setApprovedLeaves] = useState([]);
+    const [approvedLoading, setApprovedLoading] = useState(true);
+    const [returningId, setReturningId] = useState(null);
+    const [returnError, setReturnError] = useState('');
     const [activeId, setActiveId] = useState(null);   // which card has the decision box open
     const [remarks, setRemarks] = useState('');
     const [decidingId, setDecidingId] = useState(null); // which card is mid-submit
@@ -54,6 +60,7 @@ export default function SupervisorLeaveApprovalPage() {
         if (Number(parsed.role) !== 3) { router.push('/'); return; }
         setUser(parsed);
         fetchPending();
+        fetchApproved();
         fetchPolicy();
     }, []);
 
@@ -81,6 +88,71 @@ export default function SupervisorLeaveApprovalPage() {
             console.error(e);
         } finally {
             setLoading(false);
+        }
+    }
+
+    async function fetchApproved() {
+        setApprovedLoading(true);
+        setReturnError('');
+        try {
+            const res = await fetch(`${API}/api/leaverequest/approved`);
+            const text = await res.text();
+            const json = text ? JSON.parse(text) : [];
+            const normalized = (Array.isArray(json) ? json : []).map(l => ({
+                ...l,
+                leaveId: l.leaveId ?? l.LeaveId ?? l.id ?? l.Id,
+                officeBoyId: l.officeBoyId ?? l.OfficeBoyId,
+                officeBoyName: l.officeBoyName ?? l.OfficeBoyName ?? 'Unknown',
+                officeBoyImageUrl: l.officeBoyImageUrl ?? l.OfficeBoyImageUrl ?? null,
+                substituteOfficeBoyName: l.substituteOfficeBoyName ?? l.SubstituteOfficeBoyName ?? null,
+                substituteOfficeBoyImageUrl: l.substituteOfficeBoyImageUrl ?? l.SubstituteOfficeBoyImageUrl ?? null,
+                startDate: l.startDate ?? l.StartDate,
+                endDate: l.endDate ?? l.EndDate,
+                isOnLeaveNow: l.isOnLeaveNow ?? l.IsOnLeaveNow ?? false,
+                supervisorRemarks: l.supervisorRemarks ?? l.SupervisorRemarks ?? '',
+                coveredFloors: l.coveredFloors ?? l.CoveredFloors ?? [],
+            }));
+            setApprovedLeaves(normalized);
+        } catch (e) {
+            console.error(e);
+            setReturnError('Could not load approved leaves.');
+        } finally {
+            setApprovedLoading(false);
+        }
+    }
+
+    async function handleReturn(leaveId) {
+        const leave = approvedLeaves.find(item => item.leaveId === leaveId);
+        if (!leave) return;
+
+        const confirmed = window.confirm(
+            `Mark ${leave.officeBoyName} as returned? This restores his floor(s) and takes back any tasks given to ${leave.substituteOfficeBoyName || 'the substitute'}.`
+        );
+        if (!confirmed) return;
+
+        setReturningId(leaveId);
+        setReturnError('');
+        try {
+            const res = await fetch(`${API}/api/leaverequest/${leaveId}/return`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ supervisorAccountId: user.id }),
+            });
+
+            if (!res.ok) {
+                const errText = await res.text();
+                let msg = 'Could not mark the office boy as returned.';
+                try { msg = JSON.parse(errText).message || msg; } catch { }
+                setReturnError(msg);
+                return;
+            }
+
+            await Promise.all([fetchApproved(), fetchPending()]);
+        } catch (e) {
+            console.error(e);
+            setReturnError('Could not mark the office boy as returned.');
+        } finally {
+            setReturningId(null);
         }
     }
 
@@ -264,7 +336,7 @@ export default function SupervisorLeaveApprovalPage() {
 
             setActiveId(null);
             closeDecision();
-            fetchPending();
+            await Promise.all([fetchPending(), fetchApproved()]);
         } catch (e) {
             console.error(e);
             alert('Something went wrong. Please try again.');
@@ -288,9 +360,16 @@ export default function SupervisorLeaveApprovalPage() {
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
                 <h1 className="text-2xl font-bold text-gray-800">Leave Requests</h1>
-                <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-100 text-amber-700">
-                    {leaves.length} Pending
-                </span>
+                <div className="flex items-center gap-2">
+                    {approvedLeaves.length > 0 && (
+                        <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700">
+                            {approvedLeaves.length} On Leave
+                        </span>
+                    )}
+                    <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-100 text-amber-700">
+                        {leaves.length} Pending
+                    </span>
+                </div>
             </div>
 
             {/* Leave policy */}
@@ -342,6 +421,96 @@ export default function SupervisorLeaveApprovalPage() {
                 {policyError && <p className="text-xs text-red-500 mt-3">{policyError}</p>}
                 {policySuccess && <p className="text-xs text-[#0C7347] mt-3">{policySuccess}</p>}
             </div>
+
+            {/* Approved / on leave */}
+            {(approvedLoading || approvedLeaves.length > 0 || returnError) && (
+                <div className="mb-6">
+                    <div className="flex items-center justify-between mb-3">
+                        <h2 className="text-base font-bold text-gray-800">Currently On Leave</h2>
+                        <span className="text-xs text-gray-400">
+                            Marking a return puts the office boy back on his own floor(s).
+                        </span>
+                    </div>
+
+                    {returnError && (
+                        <p className="text-xs text-red-500 bg-red-50 border border-red-100 rounded-lg px-3 py-2 mb-3">
+                            {returnError}
+                        </p>
+                    )}
+
+                    {approvedLoading ? (
+                        <div className="flex items-center justify-center py-8 bg-white rounded-2xl shadow-sm border border-gray-100">
+                            <div className="w-6 h-6 border-4 border-[#0C7347] border-t-transparent rounded-full animate-spin" />
+                        </div>
+                    ) : (
+                        <div className="flex flex-col gap-4">
+                            {approvedLeaves.map(leave => (
+                                <div key={leave.leaveId}
+                                    className="bg-white rounded-2xl px-6 py-5 shadow-sm border border-gray-100">
+
+                                    <div className="flex items-start justify-between gap-4 mb-3">
+                                        <div className="flex items-center gap-3">
+                                            <UserAvatar
+                                                name={leave.officeBoyName}
+                                                imageUrl={leave.officeBoyImageUrl}
+                                                size={40}
+                                            />
+                                            <div>
+                                                <p className="text-sm font-bold text-gray-800">{leave.officeBoyName}</p>
+                                                <p className="text-xs text-gray-500 mt-0.5">
+                                                    {formatDate(leave.startDate)} – {formatDate(leave.endDate)}
+                                                </p>
+                                                <p className="text-xs text-gray-400 mt-0.5">
+                                                    {leave.coveredFloors.length > 0
+                                                        ? `Floor ${leave.coveredFloors.join(', ')}`
+                                                        : 'No floor released'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${
+                                            leave.isOnLeaveNow
+                                                ? 'bg-emerald-100 text-emerald-700'
+                                                : 'bg-sky-100 text-sky-700'
+                                        }`}>
+                                            {leave.isOnLeaveNow ? 'On leave now' : 'Upcoming'}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-gray-500 mb-4">
+                                        <span>
+                                            Substitute:{' '}
+                                            <span className="font-semibold text-gray-700">
+                                                {leave.substituteOfficeBoyName || 'None'}
+                                            </span>
+                                        </span>
+                                        {leave.supervisorRemarks && (
+                                            <span className="text-gray-400">“{leave.supervisorRemarks}”</span>
+                                        )}
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <button
+                                            onClick={() => handleReturn(leave.leaveId)}
+                                            disabled={returningId === leave.leaveId || !leave.isOnLeaveNow}
+                                            title={leave.isOnLeaveNow ? '' : 'The leave has not started yet'}
+                                            className="px-5 py-2 rounded-xl text-white text-sm font-semibold disabled:opacity-40"
+                                            style={{ backgroundColor: '#0C7347' }}>
+                                            {returningId === leave.leaveId ? 'Marking returned...' : 'Mark returned'}
+                                        </button>
+                                        {!leave.isOnLeaveNow && (
+                                            <span className="text-[11px] text-gray-400">
+                                                Button unlocks when the leave starts.
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            <h2 className="text-base font-bold text-gray-800 mb-3">Pending Requests</h2>
 
             {loading ? (
                 <div className="flex items-center justify-center py-20">

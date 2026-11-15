@@ -111,6 +111,7 @@ export default function LeaveManagementPage() {
                 supervisorRemarks: l.supervisorRemarks ?? l.SupervisorRemarks ?? '',
                 substituteOfficeBoyName: l.substituteOfficeBoyName ?? l.SubstituteOfficeBoyName ?? '',
                 requestedAt: l.requestedAt ?? l.RequestedAt,
+                returnedAt: l.returnedAt ?? l.ReturnedAt ?? null,
             }));
             setLeaves(normalized);
         } catch (e) {
@@ -288,11 +289,16 @@ export default function LeaveManagementPage() {
 
                                         <p className="text-sm text-gray-600 leading-relaxed mb-3">{leave.reason}</p>
 
-                                        {(leave.substituteOfficeBoyName || leave.supervisorRemarks) && (
+                                        {(leave.substituteOfficeBoyName || leave.supervisorRemarks || leave.returnedAt) && (
                                             <div className="border-t border-gray-100 pt-3 mt-1 flex flex-col gap-1.5">
                                                 {leave.status === 'Approved' && leave.substituteOfficeBoyName && (
                                                     <p className="text-xs text-gray-500">
                                                         <span className="font-semibold text-gray-600">Substitute:</span> {leave.substituteOfficeBoyName}
+                                                    </p>
+                                                )}
+                                                {leave.status === 'Approved' && leave.returnedAt && (
+                                                    <p className="text-xs text-gray-500">
+                                                        <span className="font-semibold text-gray-600">Returned:</span> {formatDate(leave.returnedAt)} — back on duty
                                                     </p>
                                                 )}
                                                 {leave.status !== 'Pending' && leave.supervisorRemarks && (
