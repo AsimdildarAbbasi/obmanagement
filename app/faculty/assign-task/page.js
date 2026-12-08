@@ -1,6 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import 'leaflet/dist/leaflet.css';
 import { API } from '../../lib/api';
@@ -60,8 +60,10 @@ function Section({ icon, title, hint, children }) {
   );
 }
 
-export default function AssignTaskPage() {
+function AssignTaskContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const preselectedOfficeBoyId = searchParams.get('officeBoyId') || '';
 
   const [user, setUser] = useState(null);
   const [locations, setLocations] = useState([]);
@@ -126,8 +128,14 @@ export default function AssignTaskPage() {
       const geoJson = await geoRes.json();
       const catJson = await catRes.json();
 
-      setLocations(Array.isArray(locJson) ? locJson : []);
-      setOfficeBoys(Array.isArray(obJson) ? obJson : []);
+      const locList = Array.isArray(locJson) ? locJson : [];
+      const obList = Array.isArray(obJson) ? obJson : [];
+      setLocations(locList);
+      setOfficeBoys(obList);
+
+      if (preselectedOfficeBoyId && obList.some((ob) => String(ob.id) === String(preselectedOfficeBoyId))) {
+        setObId(String(preselectedOfficeBoyId));
+      }
 
       const geoList = Array.isArray(geoJson) ? geoJson : (geoJson ? [geoJson] : []);
       setGeofences(geoList);
@@ -563,5 +571,17 @@ export default function AssignTaskPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function AssignTaskPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center h-screen">
+        <div className="w-8 h-8 border-4 border-[#0C7347] border-t-transparent rounded-full animate-spin" />
+      </div>
+    }>
+      <AssignTaskContent />
+    </Suspense>
   );
 }

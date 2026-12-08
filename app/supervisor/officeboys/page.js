@@ -144,7 +144,7 @@ export default function OfficeBoyPage() {
               <option value="">Select office boy</option>
               {officeboys.map(ob => (
                 <option key={ob.id} value={ob.id}>
-                  {ob.name} {ob.assignedFloors?.length ? `(Floor ${ob.assignedFloors.join(', ')})` : '(Unassigned)'}
+                  {ob.name} {ob.assignedFloors?.length ? `(${ob.assignedFloors.join(', ')})` : '(Unassigned)'}
                 </option>
               ))}
             </select>
@@ -160,7 +160,7 @@ export default function OfficeBoyPage() {
               <option value="">Select office boy</option>
               {officeboys.map(ob => (
                 <option key={ob.id} value={ob.id}>
-                  {ob.name} {ob.assignedFloors?.length ? `(Floor ${ob.assignedFloors.join(', ')})` : '(Unassigned)'}
+                  {ob.name} {ob.assignedFloors?.length ? `(${ob.assignedFloors.join(', ')})` : '(Unassigned)'}
                 </option>
               ))}
             </select>
@@ -204,7 +204,7 @@ export default function OfficeBoyPage() {
                         <path strokeLinecap="round" strokeLinejoin="round"
                           d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       </svg>
-                      Floor {f}
+                      {f}
                     </span>
                   )) : (
                     <span className="text-sm text-gray-400">Unassigned</span>
