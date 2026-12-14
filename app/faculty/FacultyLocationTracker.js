@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { getStoredUser } from '../lib/auth';
 import { API } from '../lib/api';
 
 export default function FacultyLocationTracker() {
+  const pathname = usePathname();
   const [hasPending, setHasPending] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const isPinging = useRef(false);
@@ -64,6 +66,16 @@ export default function FacultyLocationTracker() {
     }
 
     async function runCycle() {
+      // During the geofence demo the faculty picks points on the map. Real GPS
+      // pings must be disabled so they cannot trigger tasks unexpectedly.
+      const isDemoPage = pathname?.startsWith('/faculty/geofence-demo');
+      const isDemoMode = sessionStorage.getItem('demoMode') === '1';
+      if (isDemoPage || isDemoMode) {
+        setHasPending(false);
+        setPermissionDenied(false);
+        return;
+      }
+
       const isPending = await checkPendingTasks();
       if (isPending) {
         pingLocation();
@@ -86,7 +98,7 @@ export default function FacultyLocationTracker() {
       if (timer) clearInterval(timer);
       window.removeEventListener('geofence-task-created', handleTaskCreated);
     };
-  }, []);
+  }, [pathname]);
 
   if (permissionDenied && hasPending) {
     return (

@@ -64,7 +64,7 @@ function TaskCard({ task, facultyId, onReviewed }) {
   const [attachmentError, setAttachmentError] = useState('');
   const fileInputRef = useRef(null);
 
-  const canEdit = task.status === 'Pending';
+  const canEdit = task.status !== 'Completed';
   const attachments = Array.isArray(task.attachments) ? task.attachments : [];
 
   async function submitReview() {
@@ -211,6 +211,11 @@ function TaskCard({ task, facultyId, onReviewed }) {
           {task.isOutsideCampus && (
             <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">
               Outside campus
+            </span>
+          )}
+          {task.tripTaskCount > 1 && (
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">
+              Shared trip · {task.tripTaskCount} tasks
             </span>
           )}
         </div>
@@ -433,6 +438,8 @@ export default function FacultyTasksPage() {
         rating: t.rating ?? t.Rating,
         remarks: t.remarks ?? t.Remarks ?? '',
         isOutsideCampus: t.isOutsideCampus ?? t.IsOutsideCampus ?? false,
+        tripId: t.tripId ?? t.TripId ?? null,
+        tripTaskCount: t.tripTaskCount ?? t.TripTaskCount ?? 0,
         attachments: Array.isArray(t.attachments) ? t.attachments : [],
         currentLocationId: t.currentLocationId ?? t.CurrentLocationId,
         currentLocationName: t.currentLocationName ?? t.CurrentLocationName,

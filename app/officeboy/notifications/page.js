@@ -52,6 +52,8 @@ export default function NotificationsPage() {
         assignedBy: t.assignedBy ?? t.AssignedBy ?? '',
         taskTime: t.taskTime ?? t.TaskTime,
         isOutsideCampus: t.isOutsideCampus ?? t.IsOutsideCampus ?? false,
+        tripId: t.tripId ?? t.TripId ?? null,
+        tripTaskCount: t.tripTaskCount ?? t.TripTaskCount ?? 0,
         attachments: Array.isArray(t.attachments) ? t.attachments : [],
       }));
       const pendingOnly = normalized.filter(t => t.status === 'Pending');
@@ -122,6 +124,11 @@ export default function NotificationsPage() {
                   {task.isOutsideCampus && (
                     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
                       Outside campus
+                    </span>
+                  )}
+                  {task.tripTaskCount > 1 && (
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                      Trip · {task.tripTaskCount} tasks
                     </span>
                   )}
                 </div>

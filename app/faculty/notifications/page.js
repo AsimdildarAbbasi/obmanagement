@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
+import AddTripTaskModal from './AddTripTaskModal';
 
 function formatDate(d) {
   if (!d) return '';
@@ -17,6 +18,7 @@ export default function FacultyNotificationsPage() {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [activeNotification, setActiveNotification] = useState(null);
 
   const fetchNotifications = useCallback(async (accountId) => {
     try {
@@ -74,6 +76,23 @@ export default function FacultyNotificationsPage() {
     }
   }
 
+  async function clearAll() {
+    if (!user) return;
+    const ok = window.confirm('Clear all notifications?');
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`${API}/api/notifications/clear/${user.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setNotifications([]);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -93,15 +112,26 @@ export default function FacultyNotificationsPage() {
             {unreadCount} unread of {notifications.length}
           </p>
         </div>
-        {unreadCount > 0 && (
-          <button
-            onClick={markAllRead}
-            disabled={busy}
-            className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-60"
-          >
-            Mark all as read
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {unreadCount > 0 && (
+            <button
+              onClick={markAllRead}
+              disabled={busy}
+              className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-60"
+            >
+              Mark all as read
+            </button>
+          )}
+          {notifications.length > 0 && (
+            <button
+              onClick={clearAll}
+              disabled={busy}
+              className="px-4 py-2 rounded-xl text-sm font-semibold border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-60"
+            >
+              Clear all
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -111,10 +141,9 @@ export default function FacultyNotificationsPage() {
           </div>
         ) : (
           notifications.map(notification => (
-            <button
+            <div
               key={notification.id}
-              onClick={() => markRead(notification)}
-              className={`text-left rounded-2xl px-6 py-4 shadow-sm border transition-colors ${
+              className={`rounded-2xl px-6 py-4 shadow-sm border transition-colors ${
                 notification.isRead
                   ? 'bg-white border-gray-100'
                   : 'bg-[#0C7347]/[0.04] border-[#0C7347]/20'
@@ -157,10 +186,49 @@ export default function FacultyNotificationsPage() {
                   </div>
                 </div>
               </div>
-            </button>
+
+              <div className="mt-3 flex items-center gap-3 flex-wrap">
+                {notification.canAddTask && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveNotification(notification)}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white"
+                    style={{ backgroundColor: '#0C7347' }}
+                  >
+                    Add my task
+                  </button>
+                )}
+                {notification.tripTaskCount > 1 && (
+                  <span className="text-xs text-gray-400">
+                    {notification.tripTaskCount} tasks on this trip
+                  </span>
+                )}
+                {!notification.isRead && (
+                  <button
+                    type="button"
+                    onClick={() => markRead(notification)}
+                    className="text-xs font-semibold text-gray-500 hover:text-[#0C7347] hover:underline"
+                  >
+                    Mark as read
+                  </button>
+                )}
+              </div>
+            </div>
           ))
         )}
       </div>
+
+      {activeNotification && (
+        <AddTripTaskModal
+          notification={activeNotification}
+          facultyId={user?.id}
+          onClose={() => setActiveNotification(null)}
+          onAdded={() => {
+            markRead(activeNotification);
+            if (user?.id) fetchNotifications(user.id);
+          }}
+        />
+      )}
     </div>
   );
 }

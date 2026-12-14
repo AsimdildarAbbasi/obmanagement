@@ -78,12 +78,12 @@ function TaskRow({ task }) {
 export default function FacultyDashboard() {
   const router = useRouter();
 
-  const [user,    setUser]    = useState(null);
-  const [tasks,   setTasks]   = useState([]);
-  const [obCount, setObCount] = useState(0);
+  const [user,       setUser]       = useState(null);
+  const [tasks,      setTasks]      = useState([]);
+  const [officeBoys, setOfficeBoys] = useState([]);
   const [activeBoys, setActiveBoys] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState('');
+  const [loading,    setLoading]    = useState(true);
+  const [error,      setError]      = useState('');
 
   useEffect(() => {
     // Get logged in user from sessionStorage
@@ -93,60 +93,73 @@ export default function FacultyDashboard() {
     // Make sure this is Faculty (role 2)
     if (parsed.role !== 2) { router.push('/'); return; }
     setUser(parsed);
-    fetchData(parsed);
-  }, []);
 
-  async function fetchData(parsed) {
-    try {
-      // 1. Get ALL tasks then filter by faculty name
-      //    (no faculty-specific task endpoint active in current controller)
-      const taskRes = await fetch(`${API}/api/tasks`);
-      if (!taskRes.ok) throw new Error('Tasks API failed');
-      const allTasksRaw = await taskRes.json();
-      const allTasks = (Array.isArray(allTasksRaw) ? allTasksRaw : []).map(t => ({
-        ...t,
-        taskId: t.taskId ?? t.TaskId ?? t.id ?? t.Id,
-        description: t.description ?? t.Description ?? '',
-        status: t.status ?? t.Status ?? '',
-        location: t.location ?? t.Location ?? '',
-        faculty: t.faculty ?? t.Faculty ?? '',
-        officeBoy: t.officeBoy ?? t.OfficeBoy ?? '',
-        taskTime: t.taskTime ?? t.TaskTime,
-        rating: t.rating ?? t.Rating,
-        remarks: t.remarks ?? t.Remarks ?? '',
-      }));
+    let cancelled = false;
 
-      // Filter tasks where faculty name matches logged in user
-      const myTasks = allTasks.filter(
-        t => t.faculty?.toLowerCase() === parsed.name?.toLowerCase()
-      );
-      setTasks(myTasks);
+    async function load(initial = false) {
+      if (initial) setLoading(true);
+      try {
+        // 1. Get ALL tasks then filter by faculty name
+        //    (no faculty-specific task endpoint active in current controller)
+        const taskRes = await fetch(`${API}/api/tasks`);
+        if (!taskRes.ok) throw new Error('Tasks API failed');
+        const allTasksRaw = await taskRes.json();
+        const allTasks = (Array.isArray(allTasksRaw) ? allTasksRaw : []).map(t => ({
+          ...t,
+          taskId: t.taskId ?? t.TaskId ?? t.id ?? t.Id,
+          description: t.description ?? t.Description ?? '',
+          status: t.status ?? t.Status ?? '',
+          location: t.location ?? t.Location ?? '',
+          faculty: t.faculty ?? t.Faculty ?? '',
+          officeBoy: t.officeBoy ?? t.OfficeBoy ?? '',
+          taskTime: t.taskTime ?? t.TaskTime,
+          rating: t.rating ?? t.Rating,
+          remarks: t.remarks ?? t.Remarks ?? '',
+        }));
 
-      // 2. Get OfficeBoys on this faculty's floor
-      const obRes = await fetch(`${API}/api/tasks/byfaculty/${parsed.id}`);
-      if (obRes.ok) {
-        const obJson = await obRes.json();
-        setObCount(Array.isArray(obJson) ? obJson.length : 0);
+        // Filter tasks where faculty name matches logged in user
+        const myTasks = allTasks.filter(
+          t => t.faculty?.toLowerCase() === parsed.name?.toLowerCase()
+        );
+        if (!cancelled) setTasks(myTasks);
+
+        // 2. Get OfficeBoys on this faculty's floor
+        const obRes = await fetch(`${API}/api/tasks/byfaculty/${parsed.id}`);
+        if (obRes.ok) {
+          const obJson = await obRes.json();
+          if (!cancelled) setOfficeBoys(Array.isArray(obJson) ? obJson : []);
+        }
+
+        // 3. Get Active OfficeBoys tracking info
+        const activeRes = await fetch(`${API}/api/tasks/active-for-faculty/${parsed.id}`);
+        if (activeRes.ok) {
+          const activeJson = await activeRes.json();
+          if (!cancelled) setActiveBoys(Array.isArray(activeJson) ? activeJson : []);
+        }
+      } catch (e) {
+        if (!cancelled && initial) {
+          setError('Could not load dashboard. Make sure the API is running.');
+        }
+      } finally {
+        if (!cancelled && initial) setLoading(false);
       }
-
-      // 3. Get Active OfficeBoys tracking info
-      const activeRes = await fetch(`${API}/api/tasks/active-for-faculty/${parsed.id}`);
-      if (activeRes.ok) {
-        const activeJson = await activeRes.json();
-        setActiveBoys(Array.isArray(activeJson) ? activeJson : []);
-      }
-
-    } catch (e) {
-      setError('Could not load dashboard. Make sure the API is running.');
-    } finally {
-      setLoading(false);
     }
-  }
+
+    load(true);
+    const timer = setInterval(() => load(false), 15000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
 
   // Compute stats from filtered tasks
   const totalTasks     = tasks.length;
   const pendingTasks   = tasks.filter(t => t.status === 'Pending').length;
   const completedTasks = tasks.filter(t => t.status === 'Completed').length;
+  const obCount        = officeBoys.length;
+  const activeByOfficeBoyId = new Map(activeBoys.map((ab) => [Number(ab.officeBoyId), ab]));
 
   // Last name only for welcome message (e.g. "Khan" from "Prof. Imran Khan")
   const firstName = user?.name?.split(' ').slice(-1)[0] ?? '';
@@ -171,7 +184,24 @@ export default function FacultyDashboard() {
     <div className="p-8">
 
       {/* ── Page title ── */}
-      <h1 className="text-3xl font-extrabold text-gray-800 mb-6">Dashboard</h1>
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <h1 className="text-3xl font-extrabold text-gray-800">Dashboard</h1>
+        <button
+          type="button"
+          onClick={() => {
+            sessionStorage.setItem('demoMode', '1');
+            router.push('/faculty/geofence-demo');
+          }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white shadow-sm hover:opacity-95"
+          style={{ backgroundColor: '#0C7347' }}
+        >
+          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+          Geofence Demo
+        </button>
+      </div>
 
       {/* ── Welcome + stat cards ── */}
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
@@ -227,35 +257,59 @@ export default function FacultyDashboard() {
         </div>
       </div>
 
-      {/* ── Active Office Boys ── */}
-      {activeBoys.length > 0 && (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Active Office Boys Tracking</h2>
-          <div className="flex flex-col gap-3">
-            {activeBoys.map(ab => (
-              <div key={ab.taskId} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <div className="flex items-center gap-3">
-                  <UserAvatar name={ab.officeBoyName} imageUrl={ab.officeBoyImageUrl} size={40} />
-                  <div>
-                    <p className="font-semibold text-gray-800">{ab.officeBoyName}</p>
-                    <p className="text-sm text-gray-500">Task: {ab.description}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold text-[#0C7347] flex items-center justify-end gap-1">
-                    <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    Currently at {ab.currentLocationName}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-0.5">Target: {ab.targetLocation}</p>
-                </div>
-              </div>
-            ))}
+      {/* ── Assigned Office Boys ── */}
+      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-xl font-bold text-gray-800">Assigned Office Boys</h2>
+            <p className="text-sm text-gray-500 mt-1">Current location updates automatically when a task starts.</p>
           </div>
         </div>
-      )}
+
+        {officeBoys.length === 0 ? (
+          <p className="text-sm text-gray-400 py-4">No office boys assigned to your floor.</p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {officeBoys.map((ob) => {
+              const active = activeByOfficeBoyId.get(Number(ob.id));
+              const locationText = active?.currentLocationName
+                ? `Currently at ${active.currentLocationName}`
+                : 'Available';
+
+              return (
+                <div key={ob.id} className="flex items-center justify-between gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <UserAvatar name={ob.name} imageUrl={ob.profileImageUrl} size={44} />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-gray-800">{ob.name}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{ob.officeName || ob.floor || 'Assigned office boy'}</p>
+                      <p className={`text-sm mt-1 flex items-center gap-1 ${active ? 'text-[#0C7347] font-semibold' : 'text-gray-500'}`}>
+                        <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span className="truncate">{locationText}</span>
+                      </p>
+                      {active?.description && (
+                        <p className="text-xs text-gray-400 mt-1 truncate">Task: {active.description}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/faculty/assign-task?officeBoyId=${ob.id}`)}
+                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-white"
+                    style={{ backgroundColor: '#0C7347' }}
+                  >
+                    Assign Task
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 {/* 
       ── Recent Tasks ──
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
