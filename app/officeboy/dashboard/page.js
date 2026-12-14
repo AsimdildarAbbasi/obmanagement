@@ -1,8 +1,17 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import 'leaflet/dist/leaflet.css';
 import { API } from '../../lib/api';
 import UserAvatar from '../../components/UserAvatar';
+
+const MapContainer = dynamic(() => import('react-leaflet').then((m) => m.MapContainer), { ssr: false });
+const TileLayer = dynamic(() => import('react-leaflet').then((m) => m.TileLayer), { ssr: false });
+const Circle = dynamic(() => import('react-leaflet').then((m) => m.Circle), { ssr: false });
+const CircleMarker = dynamic(() => import('react-leaflet').then((m) => m.CircleMarker), { ssr: false });
+const Popup = dynamic(() => import('react-leaflet').then((m) => m.Popup), { ssr: false });
+const MapClickHandler = dynamic(() => import('../available-tasks/MapClickHandler'), { ssr: false });
 
 const BRAND = '#0C7347';
 
@@ -69,8 +78,11 @@ function StatCard({ icon, label, count, color }) {
   );
 }
 
-function DashboardTaskCard({ task, onStart, onComplete }) {
+function DashboardTaskCard({ task, onStart, onComplete, onReportOutside, geofence }) {
   const [busy, setBusy] = useState(false);
+  const [showOutsideDemo, setShowOutsideDemo] = useState(false);
+  const [pickedPoint, setPickedPoint] = useState(null);
+  const [reportMsg, setReportMsg] = useState('');
   const inProgress = task.status === 'In Progress';
   const pending = task.status === 'Pending';
   const due = dueInfo(task.taskTime);
@@ -78,6 +90,15 @@ function DashboardTaskCard({ task, onStart, onComplete }) {
   async function run(fn) {
     setBusy(true);
     await fn(task.taskId);
+    setBusy(false);
+  }
+
+  async function reportOutside() {
+    if (!pickedPoint) { setReportMsg('Click on the map outside the building first.'); return; }
+    setBusy(true);
+    setReportMsg('');
+    const msg = await onReportOutside(task.taskId, pickedPoint);
+    setReportMsg(msg || '');
     setBusy(false);
   }
 
@@ -156,6 +177,53 @@ function DashboardTaskCard({ task, onStart, onComplete }) {
           )}
         </div>
 
+        {/* Manual outside-building demo for outside Now/Later tasks */}
+        {task.isOutsideCampus && (
+          <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50/60 p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-orange-800">Outside trip (manual demo)</p>
+                <p className="text-[11px] text-orange-700 mt-0.5">Click outside the university building on map, then notify faculty.</p>
+              </div>
+              <button type="button" onClick={() => { setShowOutsideDemo((v) => !v); setReportMsg(''); }} className="text-xs font-semibold text-orange-800 underline">
+                {showOutsideDemo ? 'Hide map' : 'Open map'}
+              </button>
+            </div>
+
+            {showOutsideDemo && (
+              <div className="mt-3">
+                <div className="h-52 rounded-lg overflow-hidden border border-orange-200 bg-white">
+                  {geofence ? (
+                    <MapContainer center={[Number(geofence.centerLatitude), Number(geofence.centerLongitude)]} zoom={17} className="h-full w-full">
+                      <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                      <Circle center={[Number(geofence.centerLatitude), Number(geofence.centerLongitude)]} radius={Number(geofence.radiusMeters) || 60}
+                        pathOptions={{ color: '#0C7347', fillColor: '#0C7347', fillOpacity: 0.08, weight: 2 }} />
+                      <MapClickHandler onPick={(latlng) => { setPickedPoint({ lat: latlng.lat, lng: latlng.lng }); setReportMsg(''); }} />
+                      {pickedPoint && (
+                        <CircleMarker center={[pickedPoint.lat, pickedPoint.lng]} radius={8} pathOptions={{ color: '#dc2626', fillColor: '#dc2626', fillOpacity: 0.9 }}>
+                          <Popup>Selected point</Popup>
+                        </CircleMarker>
+                      )}
+                    </MapContainer>
+                  ) : (
+                    <div className="h-full flex items-center justify-center text-xs text-gray-500">Building geofence not loaded.</div>
+                  )}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button type="button" disabled={busy} onClick={reportOutside}
+                    className="px-3 py-2 rounded-lg text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50">
+                    {busy ? 'Sending...' : 'I am outside building (notify faculty)'}
+                  </button>
+                  <span className="text-[11px] text-gray-600">
+                    {pickedPoint ? `Selected: ${pickedPoint.lat.toFixed(5)}, ${pickedPoint.lng.toFixed(5)}` : 'Click on the map to select a point.'}
+                  </span>
+                </div>
+                {reportMsg && <p className="mt-2 text-xs text-gray-700">{reportMsg}</p>}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Action */}
         {(pending || inProgress) && (
           <div className="mt-auto pt-4">
@@ -182,6 +250,7 @@ export default function OfficeBoyDashboard() {
   const [user, setUser] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [geofence, setGeofence] = useState(null);
 
   useEffect(() => {
     const stored = sessionStorage.getItem('user');
@@ -190,6 +259,7 @@ export default function OfficeBoyDashboard() {
     if (parsed.role !== 1) { router.push('/'); return; }
     setUser(parsed);
     fetchTasks(parsed.id);
+    fetchGeofence();
   }, []);
 
   async function startTask(taskId) {
@@ -204,6 +274,32 @@ export default function OfficeBoyDashboard() {
       await fetch(`${API}/api/tasks/${taskId}/complete`, { method: 'PUT' });
       await fetchTasks(user.id);
     } catch (e) { console.error(e); }
+  }
+
+  async function fetchGeofence() {
+    try {
+      const res = await fetch(`${API}/api/geofencetasks/geofences`);
+      const json = await res.json().catch(() => []);
+      const list = Array.isArray(json) ? json : [];
+      const biit = list.find((g) => String(g.name || '').toLowerCase().includes('biit')) || list[0] || null;
+      setGeofence(biit);
+    } catch (e) { console.error(e); }
+  }
+
+  async function handleReportOutside(taskId, point) {
+    try {
+      const res = await fetch(`${API}/api/tasks/${taskId}/report-outside-building`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ officeBoyAccountId: user.id, latitude: point.lat, longitude: point.lng }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) return json.message || 'Could not send notification.';
+      return json.message || (json.notified ? 'Faculty notified.' : 'Not outside building.');
+    } catch (e) {
+      console.error(e);
+      return 'Could not send notification.';
+    }
   }
 
   async function fetchTasks(id) {
@@ -355,6 +451,8 @@ export default function OfficeBoyDashboard() {
               task={task}
               onStart={startTask}
               onComplete={completeTask}
+              onReportOutside={handleReportOutside}
+              geofence={geofence}
             />
           ))}
         </div>

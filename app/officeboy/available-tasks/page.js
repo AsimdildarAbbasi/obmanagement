@@ -279,6 +279,7 @@ export default function AvailableTasksPage() {
   const [user, setUser] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [geofence, setGeofence] = useState(null);
 
   useEffect(() => {
     const stored = sessionStorage.getItem('user');
@@ -287,6 +288,7 @@ export default function AvailableTasksPage() {
     if (parsed.role !== 1) { router.push('/'); return; }
     setUser(parsed);
     fetchTasks(parsed.id);
+    fetchGeofence();
 
     // Keep the task list fresh while the page is open.
     const timer = setInterval(() => fetchTasks(parsed.id), 30000);
@@ -325,6 +327,9 @@ export default function AvailableTasksPage() {
         rating: t.rating ?? t.Rating,
         remarks: t.remarks ?? t.Remarks ?? '',
         isOutsideCampus: t.isOutsideCampus ?? t.IsOutsideCampus ?? false,
+        isGeofenceTask: t.isGeofenceTask ?? t.IsGeofenceTask ?? false,
+        destinationLatitude: t.destinationLatitude ?? t.DestinationLatitude ?? null,
+        destinationLongitude: t.destinationLongitude ?? t.DestinationLongitude ?? null,
         tripId: t.tripId ?? t.TripId ?? null,
         tripTaskCount: t.tripTaskCount ?? t.TripTaskCount ?? 0,
         attachments: Array.isArray(t.attachments) ? t.attachments : [],
@@ -354,6 +359,34 @@ export default function AvailableTasksPage() {
       await fetchTasks(user.id);
     } catch (e) {
       console.error(e);
+    }
+  }
+
+  async function fetchGeofence() {
+    try {
+      const res = await fetch(`${API}/api/geofencetasks/geofences`);
+      const json = await res.json().catch(() => []);
+      const list = Array.isArray(json) ? json : [];
+      const biit = list.find((g) => String(g.name || '').toLowerCase().includes('biit')) || list[0] || null;
+      setGeofence(biit);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function handleReportOutside(taskId, point) {
+    try {
+      const res = await fetch(`${API}/api/tasks/${taskId}/report-outside-building`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ officeBoyAccountId: user.id, latitude: point.lat, longitude: point.lng }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) return json.message || 'Could not send notification.';
+      return json.message || (json.notified ? 'Faculty notified.' : 'Not outside building.');
+    } catch (e) {
+      console.error(e);
+      return 'Could not send notification.';
     }
   }
 
@@ -400,7 +433,7 @@ export default function AvailableTasksPage() {
           </div>
         ) : (
           sorted.map((task) => (
-            <TaskCard key={task.taskId} task={task} onStart={handleStart} onComplete={handleComplete} />
+            <TaskCard key={task.taskId} task={task} onStart={handleStart} onComplete={handleComplete} onReportOutside={handleReportOutside} geofence={geofence} />
           ))
         )}
       </div>

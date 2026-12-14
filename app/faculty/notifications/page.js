@@ -76,6 +76,23 @@ export default function FacultyNotificationsPage() {
     }
   }
 
+  async function clearAll() {
+    if (!user) return;
+    const ok = window.confirm('Clear all notifications?');
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`${API}/api/notifications/clear/${user.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setNotifications([]);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -95,15 +112,26 @@ export default function FacultyNotificationsPage() {
             {unreadCount} unread of {notifications.length}
           </p>
         </div>
-        {unreadCount > 0 && (
-          <button
-            onClick={markAllRead}
-            disabled={busy}
-            className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-60"
-          >
-            Mark all as read
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {unreadCount > 0 && (
+            <button
+              onClick={markAllRead}
+              disabled={busy}
+              className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-60"
+            >
+              Mark all as read
+            </button>
+          )}
+          {notifications.length > 0 && (
+            <button
+              onClick={clearAll}
+              disabled={busy}
+              className="px-4 py-2 rounded-xl text-sm font-semibold border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-60"
+            >
+              Clear all
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-3">
