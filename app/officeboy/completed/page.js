@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
@@ -72,9 +72,9 @@ export default function CompletedTasksPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
 
-      {/* ── Header ── */}
+      {/* â”€â”€ Header â”€â”€ */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Completed</h1>
         <p className="text-sm text-gray-400 mt-1">
@@ -82,7 +82,7 @@ export default function CompletedTasksPage() {
         </p>
       </div>
 
-      {/* ── Completed task list ── */}
+      {/* â”€â”€ Completed task list â”€â”€ */}
       <div className="flex flex-col gap-4">
         {tasks.length === 0 ? (
           <div className="bg-white rounded-2xl py-12 text-center shadow-sm border border-gray-100">
@@ -131,7 +131,7 @@ export default function CompletedTasksPage() {
                 {/* Rating if available */}
                 {task.rating && (
                   <span className="text-xs font-medium text-[#0C7347]">
-                    ⭐ {task.rating}/5
+                    â­ {task.rating}/5
                   </span>
                 )}
               </div>

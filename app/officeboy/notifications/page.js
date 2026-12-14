@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
@@ -74,9 +74,9 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
 
-      {/* ── Header ── */}
+      {/* â”€â”€ Header â”€â”€ */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Notifications</h1>
         <p className="text-sm text-gray-400 mt-1">
@@ -84,7 +84,7 @@ export default function NotificationsPage() {
         </p>
       </div>
 
-      {/* ── Notification list ── */}
+      {/* â”€â”€ Notification list â”€â”€ */}
       <div className="flex flex-col gap-3">
         {tasks.length === 0 ? (
           <div className="bg-white rounded-2xl py-12 text-center shadow-sm border border-gray-100">
@@ -111,7 +111,7 @@ export default function NotificationsPage() {
                 <p className="text-sm text-gray-600 mt-0.5">{task.description}</p>
                 <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                   <span className="text-xs text-gray-400">by {task.assignedBy}</span>
-                  <span className="text-xs text-gray-400">·</span>
+                  <span className="text-xs text-gray-400">Â·</span>
                   <span className="flex items-center gap-1 text-xs text-gray-400">
                     <svg width="11" height="11" fill="none" stroke="#9CA3AF" strokeWidth="2" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round"
@@ -119,7 +119,7 @@ export default function NotificationsPage() {
                     </svg>
                     {task.location}
                   </span>
-                  <span className="text-xs text-gray-400">·</span>
+                  <span className="text-xs text-gray-400">Â·</span>
                   <span className="text-xs text-gray-400">{formatDate(task.taskTime)}</span>
                   {task.isOutsideCampus && (
                     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
@@ -128,7 +128,7 @@ export default function NotificationsPage() {
                   )}
                   {task.tripTaskCount > 1 && (
                     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                      Trip · {task.tripTaskCount} tasks
+                      Trip Â· {task.tripTaskCount} tasks
                     </span>
                   )}
                 </div>

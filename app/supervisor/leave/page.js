@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
@@ -349,16 +349,16 @@ export default function SupervisorLeaveApprovalPage() {
         const floors = Array.isArray(officeBoy.assignedFloors) && officeBoy.assignedFloors.length > 0
             ? `Floor ${officeBoy.assignedFloors.join(', ')}`
             : 'Unassigned';
-        return `${officeBoy.name} — ${floors} · ${officeBoy.activeTaskCount} active task${officeBoy.activeTaskCount === 1 ? '' : 's'}`;
+        return `${officeBoy.name} â€” ${floors} Â· ${officeBoy.activeTaskCount} active task${officeBoy.activeTaskCount === 1 ? '' : 's'}`;
     }
 
     if (!user) return null;
 
     return (
-        <div className="p-8">
+        <div className="p-4 sm:p-8">
 
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
                 <h1 className="text-2xl font-bold text-gray-800">Leave Requests</h1>
                 <div className="flex items-center gap-2">
                     {approvedLeaves.length > 0 && (
@@ -383,7 +383,7 @@ export default function SupervisorLeaveApprovalPage() {
                     </div>
                     {policy && (
                         <span className="text-xs text-gray-400 shrink-0">
-                            Current: {policy.yearlyLimit}/year · {policy.monthlyLimit}/month
+                            Current: {policy.yearlyLimit}/year Â· {policy.monthlyLimit}/month
                         </span>
                     )}
                 </div>
@@ -458,7 +458,7 @@ export default function SupervisorLeaveApprovalPage() {
                                             <div>
                                                 <p className="text-sm font-bold text-gray-800">{leave.officeBoyName}</p>
                                                 <p className="text-xs text-gray-500 mt-0.5">
-                                                    {formatDate(leave.startDate)} – {formatDate(leave.endDate)}
+                                                    {formatDate(leave.startDate)} â€“ {formatDate(leave.endDate)}
                                                 </p>
                                                 <p className="text-xs text-gray-400 mt-0.5">
                                                     {leave.coveredFloors.length > 0
@@ -484,7 +484,7 @@ export default function SupervisorLeaveApprovalPage() {
                                             </span>
                                         </span>
                                         {leave.supervisorRemarks && (
-                                            <span className="text-gray-400">“{leave.supervisorRemarks}”</span>
+                                            <span className="text-gray-400">â€œ{leave.supervisorRemarks}â€</span>
                                         )}
                                     </div>
 
@@ -537,11 +537,11 @@ export default function SupervisorLeaveApprovalPage() {
                                     <div>
                                         <p className="text-sm font-bold text-gray-800">{leave.officeBoyName}</p>
                                         <p className="text-xs text-gray-500 mt-0.5">
-                                            {formatDate(leave.startDate)} – {formatDate(leave.endDate)}
+                                            {formatDate(leave.startDate)} â€“ {formatDate(leave.endDate)}
                                         </p>
                                         <p className="text-xs text-gray-400 mt-0.5">
                                             {leave.hasActiveAssignment
-                                                ? `Assigned to Floor ${(leave.assignedFloors || []).join(', ') || '—'}`
+                                                ? `Assigned to Floor ${(leave.assignedFloors || []).join(', ') || 'â€”'}`
                                                 : 'No active floor assignment'}
                                         </p>
                                     </div>
@@ -616,7 +616,7 @@ export default function SupervisorLeaveApprovalPage() {
                                         </div>
                                     </div>
                                     <p className="text-[11px] text-gray-400 -mt-1">
-                                        Requested {formatDate(leave.startDate)} – {formatDate(leave.endDate)}. Approved dates must stay within this range.
+                                        Requested {formatDate(leave.startDate)} â€“ {formatDate(leave.endDate)}. Approved dates must stay within this range.
                                     </p>
 
                                     {/* Substitute */}
@@ -695,3 +695,4 @@ export default function SupervisorLeaveApprovalPage() {
         </div>
     );
 }
+

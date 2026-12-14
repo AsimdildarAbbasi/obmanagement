@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
@@ -216,7 +216,7 @@ export default function LeaveManagementPage() {
 
                 {/* Summary strip */}
                 {tab === 'list' && !loading && leaves.length > 0 && (
-                    <div className="grid grid-cols-2 gap-3 mb-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
                         
                         <div className="bg-white rounded-2xl px-5 py-4 shadow-sm border border-gray-100">
                             <p className="text-2xl font-bold text-amber-600">{pendingCount}</p>
@@ -254,7 +254,7 @@ export default function LeaveManagementPage() {
                     ) : leaves.length === 0 ? (
                         <div className="bg-white rounded-2xl py-16 text-center shadow-sm border border-gray-100">
                             <div className="w-14 h-14 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-4 text-2xl">
-                                🗓️
+                                ðŸ—“ï¸
                             </div>
                             <p className="text-gray-700 text-sm font-semibold">No leave requests yet</p>
                             <p className="text-gray-400 text-xs mt-1 mb-5">When you apply for leave, it will show up here.</p>
@@ -276,7 +276,7 @@ export default function LeaveManagementPage() {
                                         <div className="flex items-start justify-between gap-4 mb-2.5">
                                             <div>
                                                 <p className="text-sm font-bold text-gray-900">
-                                                    {formatDate(leave.startDate)} – {formatDate(leave.endDate)}
+                                                    {formatDate(leave.startDate)} â€“ {formatDate(leave.endDate)}
                                                 </p>
                                                 {nDays && (
                                                     <p className="text-xs text-gray-400 mt-0.5">
@@ -298,7 +298,7 @@ export default function LeaveManagementPage() {
                                                 )}
                                                 {leave.status === 'Approved' && leave.returnedAt && (
                                                     <p className="text-xs text-gray-500">
-                                                        <span className="font-semibold text-gray-600">Returned:</span> {formatDate(leave.returnedAt)} — back on duty
+                                                        <span className="font-semibold text-gray-600">Returned:</span> {formatDate(leave.returnedAt)} â€” back on duty
                                                     </p>
                                                 )}
                                                 {leave.status !== 'Pending' && leave.supervisorRemarks && (
@@ -335,7 +335,7 @@ export default function LeaveManagementPage() {
 
                         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-semibold text-gray-500 mb-1.5">Start Date</label>
                                     <input
@@ -401,5 +401,6 @@ export default function LeaveManagementPage() {
         </div>
     );
 }
+
 
 

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -26,7 +26,7 @@ function formatBytes(bytes) {
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-// ── Star Rating Component ───────────────────────────────────────────
+// â”€â”€ Star Rating Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StarRating({ value, onChange, readonly = false }) {
   const [hovered, setHovered] = useState(0);
   return (
@@ -40,14 +40,14 @@ function StarRating({ value, onChange, readonly = false }) {
           onMouseEnter={() => !readonly && setHovered(star)}
           onMouseLeave={() => !readonly && setHovered(0)}
           className="text-2xl transition-transform hover:scale-110 disabled:cursor-default">
-          <span style={{ color: star <= (hovered || value) ? '#F59E0B' : '#D1D5DB' }}>★</span>
+          <span style={{ color: star <= (hovered || value) ? '#F59E0B' : '#D1D5DB' }}>â˜…</span>
         </button>
       ))}
     </div>
   );
 }
 
-// ── Task Card ───────────────────────────────────────────────────────
+// â”€â”€ Task Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function TaskCard({ task, facultyId, onReviewed }) {
   const [showReview, setShowReview] = useState(false);
   const [rating, setRating] = useState(0);
@@ -215,7 +215,7 @@ function TaskCard({ task, facultyId, onReviewed }) {
           )}
           {task.tripTaskCount > 1 && (
             <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">
-              Shared trip · {task.tripTaskCount} tasks
+              Shared trip Â· {task.tripTaskCount} tasks
             </span>
           )}
         </div>
@@ -303,7 +303,7 @@ function TaskCard({ task, facultyId, onReviewed }) {
         </div>
       )}
 
-      {/* Already reviewed — show stars + Reviewed label */}
+      {/* Already reviewed â€” show stars + Reviewed label */}
       {task.rating && (
         <div className="flex items-center gap-3 mt-1">
           <StarRating value={task.rating} readonly />
@@ -314,7 +314,7 @@ function TaskCard({ task, facultyId, onReviewed }) {
         </div>
       )}
 
-      {/* Completed + not reviewed — Submit Review button */}
+      {/* Completed + not reviewed â€” Submit Review button */}
       {task.status === 'Completed' && !task.rating && !showReview && (
         <button
           onClick={() => setShowReview(true)}
@@ -389,7 +389,7 @@ function TaskCard({ task, facultyId, onReviewed }) {
   );
 }
 
-// ── Main Page ───────────────────────────────────────────────────────
+// â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function FacultyTasksPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
@@ -467,7 +467,7 @@ export default function FacultyTasksPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
 
       <h1 className="text-2xl font-bold text-gray-800 mb-6">Tasks</h1>
 

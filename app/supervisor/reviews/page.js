@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
@@ -9,10 +9,13 @@ function StarDisplay({ value }) {
 
   return (
     <div className="flex gap-0.5">
-      {[1, 2, 3, 4, 5].map(star => (
-        <span key={star} className="text-lg"
-          style={{ color: star <= rounded ? '#0C7347' : '#D1D5DB' }}>
-          ★
+      {[1, 2, 3, 4, 5].map((star) => (
+        <span
+          key={star}
+          className="text-lg leading-none"
+          style={{ color: star <= rounded ? '#0C7347' : '#D1D5DB' }}
+        >
+          {'\u2605'}
         </span>
       ))}
     </div>
@@ -69,7 +72,7 @@ function OfficeBoyReviewCard({ entry }) {
         <div className="border-t border-gray-100 divide-y divide-gray-50">
           {entry.reviews.map(review => (
             <div key={review.taskId} className="px-6 py-4">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-gray-800 break-words">
                     {review.description || 'Task'}
@@ -140,11 +143,11 @@ export default function SupervisorReviewsPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Reviews</h1>
         <p className="text-sm text-gray-400 mt-1">
-          Average ratings across rated tasks — highest first
+          Average ratings across rated tasks â€” highest first
         </p>
       </div>
 
@@ -168,3 +171,4 @@ export default function SupervisorReviewsPage() {
     </div>
   );
 }
+
