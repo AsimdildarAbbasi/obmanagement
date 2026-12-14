@@ -1,10 +1,10 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
 
 
-// ── Stat Card ──────────────────────────────────────────────────────
+// â”€â”€ Stat Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StatCard({ icon, label, count, color }) {
   return (
     <div className="bg-white rounded-2xl p-5 flex items-center gap-4 shadow-sm border border-gray-100">
@@ -13,14 +13,14 @@ function StatCard({ icon, label, count, color }) {
         <span className="text-2xl" style={{ color }}>{icon}</span>
       </div>
       <div>
-        <p className="text-3xl font-bold text-gray-800">{count ?? '—'}</p>
+        <p className="text-3xl font-bold text-gray-800">{count ?? 'â€”'}</p>
         <p className="text-base font-semibold text-gray-600 mt-0.5">{label}</p>
       </div>
     </div>
   );
 }
 
-// ── Icons (as emoji-style SVG) ─────────────────────────────────────
+// â”€â”€ Icons (as emoji-style SVG) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const icons = {
   faculty: (
     <svg width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -108,9 +108,9 @@ export default function SupervisorDashboardPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
 
-      {/* ── Page title ── */}
+      {/* â”€â”€ Page title â”€â”€ */}
       <div className="mb-8">
         <h1 className="text-3xl font-extrabold text-gray-800">Dashboard</h1>
         <p className="text-base text-gray-600 mt-2">
@@ -118,7 +118,7 @@ export default function SupervisorDashboardPage() {
         </p>
       </div>
 
-      {/* ── System Overview ── */}
+      {/* â”€â”€ System Overview â”€â”€ */}
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
         <h2 className="text-xl font-bold text-gray-700 mb-1">System Overview</h2>
         <p className="text-sm text-gray-500 mb-5">Monitor all operations</p>

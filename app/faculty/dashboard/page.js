@@ -1,10 +1,10 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
 import UserAvatar from '../../components/UserAvatar';
 
-// ── Stat Card ───────────────────────────────────────────────────────
+// â”€â”€ Stat Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StatCard({ icon, label, count, sub, color }) {
   return (
     <div className="bg-white rounded-2xl p-5 flex items-center gap-4 shadow-sm border border-gray-100 flex-1">
@@ -13,7 +13,7 @@ function StatCard({ icon, label, count, sub, color }) {
         {icon}
       </div>
       <div>
-        <p className="text-3xl font-bold text-gray-800">{count ?? '—'}</p>
+        <p className="text-3xl font-bold text-gray-800">{count ?? 'â€”'}</p>
         <p className="text-base font-semibold text-gray-600">{label}</p>
         {sub && <p className="text-sm mt-0.5" style={{ color }}>{sub}</p>}
       </div>
@@ -21,7 +21,7 @@ function StatCard({ icon, label, count, sub, color }) {
   );
 }
 
-// ── Task Row ────────────────────────────────────────────────────────
+// â”€â”€ Task Row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function TaskRow({ task }) {
   function formatDate(d) {
     if (!d) return '';
@@ -33,7 +33,7 @@ function TaskRow({ task }) {
 
   return (
     <div className="px-6 py-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           {/* Task title = description (first line) */}
           <p className="text-base font-semibold text-gray-800 truncate">{task.description}</p>
@@ -74,7 +74,7 @@ function TaskRow({ task }) {
   );
 }
 
-// ── Main Page ───────────────────────────────────────────────────────
+// â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function FacultyDashboard() {
   const router = useRouter();
 
@@ -181,10 +181,10 @@ export default function FacultyDashboard() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
 
-      {/* ── Page title ── */}
-      <div className="flex items-start justify-between gap-4 mb-6">
+      {/* â”€â”€ Page title â”€â”€ */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
         <h1 className="text-3xl font-extrabold text-gray-800">Dashboard</h1>
         <button
           type="button"
@@ -203,12 +203,12 @@ export default function FacultyDashboard() {
         </button>
       </div>
 
-      {/* ── Welcome + stat cards ── */}
+      {/* â”€â”€ Welcome + stat cards â”€â”€ */}
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
         <h2 className="text-2xl font-bold text-gray-800">Welcome, {firstName}</h2>
         <p className="text-base text-gray-500 mt-1 mb-5">Here's your task overview for today</p>
 
-        <div className="flex gap-4 flex-wrap">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <StatCard
             color="#0C7347"
             label="Total Tasks"
@@ -257,9 +257,9 @@ export default function FacultyDashboard() {
         </div>
       </div>
 
-      {/* ── Assigned Office Boys ── */}
+      {/* â”€â”€ Assigned Office Boys â”€â”€ */}
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
-        <div className="flex items-center justify-between gap-4 mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div>
             <h2 className="text-xl font-bold text-gray-800">Assigned Office Boys</h2>
             <p className="text-sm text-gray-500 mt-1">Current location updates automatically when a task starts.</p>
@@ -277,7 +277,7 @@ export default function FacultyDashboard() {
                 : 'Available';
 
               return (
-                <div key={ob.id} className="flex items-center justify-between gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                <div key={ob.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
                   <div className="flex items-center gap-3 min-w-0">
                     <UserAvatar name={ob.name} imageUrl={ob.profileImageUrl} size={44} />
                     <div className="min-w-0">
@@ -299,7 +299,7 @@ export default function FacultyDashboard() {
                   <button
                     type="button"
                     onClick={() => router.push(`/faculty/assign-task?officeBoyId=${ob.id}`)}
-                    className="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-white"
+                    className="w-full sm:w-auto shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-white"
                     style={{ backgroundColor: '#0C7347' }}
                   >
                     Assign Task
@@ -311,9 +311,9 @@ export default function FacultyDashboard() {
         )}
       </div>
 {/* 
-      ── Recent Tasks ──
+      â”€â”€ Recent Tasks â”€â”€
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-gray-100">
           <h3 className="text-lg font-bold text-gray-700">Recent Tasks</h3>
           <button
             onClick={() => router.push('/faculty/tasks')}

@@ -102,7 +102,7 @@ export default function FacultyLocationTracker() {
 
   if (permissionDenied && hasPending) {
     return (
-      <div className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 text-xs text-amber-800 flex items-center justify-between">
+      <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-2.5 text-xs text-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <span>
           <strong>Location Permission Needed:</strong> You have a pending geofence task, but location access is blocked. Please enable location permissions in your browser for automatic task triggering.
         </span>

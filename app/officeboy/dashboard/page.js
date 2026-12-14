@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -25,7 +25,7 @@ function formatDate(d) {
   });
 }
 
-// "Due in 2h 10m" / "Overdue by 35m" — returns { text, tone }
+// "Due in 2h 10m" / "Overdue by 35m" â€” returns { text, tone }
 function dueInfo(taskTime) {
   if (!taskTime) return null;
   const diffMin = Math.round((new Date(taskTime).getTime() - Date.now()) / 60000);
@@ -109,7 +109,7 @@ function DashboardTaskCard({ task, onStart, onComplete, onReportOutside, geofenc
 
       <div className="flex-1 min-w-0 p-4 flex flex-col">
         {/* Faculty + chips */}
-        <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <UserAvatar name={task.assignedBy} imageUrl={task.assignedByImageUrl} size={36} />
             <div className="min-w-0">
@@ -230,7 +230,7 @@ function DashboardTaskCard({ task, onStart, onComplete, onReportOutside, geofenc
             <button
               onClick={() => run(inProgress ? onComplete : onStart)}
               disabled={busy}
-              className="w-30 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60 hover:opacity-95 transition-opacity"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold disabled:opacity-60 hover:opacity-95 transition-opacity"
               style={{ backgroundColor: BRAND }}
             >
               <Icon d={inProgress ? ICONS.check : ICONS.play} size={10} color="#fff" />
@@ -373,8 +373,8 @@ export default function OfficeBoyDashboard() {
   return (
     <div className="p-4 sm:p-8">
 
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between mb-6">
+      {/* â”€â”€ Header â”€â”€ */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Dashboard</h1>
         <div className="relative">
           <div className="w-9 h-9 rounded-full bg-white border border-gray-200 flex items-center justify-center shadow-sm">
@@ -391,14 +391,14 @@ export default function OfficeBoyDashboard() {
         </div>
       </div>
 
-      {/* ── Welcome + stats ── */}
+      {/* â”€â”€ Welcome + stats â”€â”€ */}
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
         <h2 className="text-xl font-bold text-gray-800">
           Welcome, {user?.name?.split(' ')[0]}
         </h2>
         <p className="text-sm text-gray-400 mt-1 mb-5">Your tasks for today</p>
 
-        <div className="flex gap-4 flex-wrap">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <StatCard
             color="#0C7347" label="Pending" count={pendingCount}
             icon={<svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -428,7 +428,7 @@ export default function OfficeBoyDashboard() {
         </div>
       </div>
 
-      {/* ── Active Tasks ── */}
+      {/* â”€â”€ Active Tasks â”€â”€ */}
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-base font-semibold text-gray-800">Active tasks</h3>
         {activeTasks.length > 0 && (

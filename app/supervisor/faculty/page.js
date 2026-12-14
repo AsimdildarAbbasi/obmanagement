@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
@@ -62,10 +62,10 @@ export default function FacultyPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
 
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between mb-6">
+      {/* â”€â”€ Header â”€â”€ */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <div>
           <h1 className="text-3xl font-extrabold text-gray-800">Faculty</h1>
           <p className="text-base text-gray-500 mt-1">{faculty.length} faculty members</p>
@@ -81,11 +81,11 @@ export default function FacultyPage() {
         </div>
       </div>
 
-      {/* ── Faculty list ── */}
+      {/* â”€â”€ Faculty list â”€â”€ */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {filtered.map((f, i) => (
           <div key={f.id}
-            className="flex items-center gap-4 px-6 py-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
+            className="flex flex-col sm:flex-row sm:items-center gap-4 px-4 sm:px-6 py-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
 
             {/* Avatar */}
             <UserAvatar name={f.name} imageUrl={f.profileImageUrl} size={48} />
@@ -99,7 +99,7 @@ export default function FacultyPage() {
             </div>
 
             {/* Floor badge */}
-            <span className="text-sm font-semibold px-3 py-1.5 rounded-full bg-[#0C7347]/10 text-[#0C7347]">
+            <span className="self-start sm:self-auto text-sm font-semibold px-3 py-1.5 rounded-full bg-[#0C7347]/10 text-[#0C7347]">
               {floorLabel(f.floor)}
             </span>
 

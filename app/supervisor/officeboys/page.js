@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { API } from '../../lib/api';
@@ -103,10 +103,10 @@ export default function OfficeBoyPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
 
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between mb-6">
+      {/* â”€â”€ Header â”€â”€ */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <div>
           <h1 className="text-3xl font-extrabold text-gray-800">Office Boys</h1>
           <p className="text-base text-gray-500 mt-1">{officeboys.length} total office boys</p>
@@ -122,7 +122,7 @@ export default function OfficeBoyPage() {
         </div>
       </div>
 
-      {/* ── Floor rotation ── */}
+      {/* â”€â”€ Floor rotation â”€â”€ */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 px-6 py-5 mb-6">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
@@ -180,7 +180,7 @@ export default function OfficeBoyPage() {
         {rotateSuccess && <p className="text-xs text-[#0C7347] mt-3">{rotateSuccess}</p>}
       </div>
 
-      {/* ── List ── */}
+      {/* â”€â”€ List â”€â”€ */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {filtered.map((ob) => {
           const floors = ob.assignedFloors?.length > 0 ? ob.assignedFloors : (ob.floor ? [ob.floor] : []);
@@ -189,7 +189,7 @@ export default function OfficeBoyPage() {
 
           return (
             <div key={ob.id}
-              className="flex items-center gap-4 px-6 py-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
+              className="flex flex-col sm:flex-row sm:items-center gap-4 px-4 sm:px-6 py-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
 
               {/* Avatar */}
               <UserAvatar name={ob.name} imageUrl={ob.profileImageUrl} size={48} />
@@ -215,13 +215,13 @@ export default function OfficeBoyPage() {
                   </span>
 
                   <span className="text-xs font-semibold text-amber-600">
-                    {avgRating != null ? `${Number(avgRating).toFixed(2)} ★ (${ob.ratedTaskCount ?? 0})` : 'No ratings'}
+                    {avgRating != null ? `${Number(avgRating).toFixed(2)} â˜… (${ob.ratedTaskCount ?? 0})` : 'No ratings'}
                   </span>
                 </div>
               </div>
 
               {/* Assigned count */}
-              <div className="text-right shrink-0">
+              <div className="sm:text-right shrink-0">
                 <span className="text-sm font-semibold px-3 py-1.5 rounded-full bg-[#0C7347]/10 text-[#0C7347]">
                   {floors.length} floor{floors.length === 1 ? '' : 's'}
                 </span>
@@ -241,3 +241,4 @@ export default function OfficeBoyPage() {
     </div>
   );
 }
+

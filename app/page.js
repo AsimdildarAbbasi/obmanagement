@@ -76,12 +76,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4 py-8">
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-white rounded-2xl shadow-lg w-full max-w-lg px-10 py-12"
+        className="bg-white rounded-2xl shadow-lg w-full max-w-lg px-5 sm:px-10 py-8 sm:py-12"
       >
 
         {/* Logo */}
@@ -103,7 +103,7 @@ export default function LoginPage() {
         </p>
 
         {/* Role Tabs */}
-        <div className="flex rounded-lg border border-gray-200 overflow-hidden mb-6">
+        <div className="flex flex-col sm:flex-row rounded-lg border border-gray-200 overflow-hidden mb-6">
           {['Faculty', 'Supervisor', 'Office Boy'].map((role) => (
             <motion.button
               key={role}
@@ -115,7 +115,7 @@ export default function LoginPage() {
                 color: activeRole === role ? '#ffffff' : '#4B5563'
               }}
               transition={{ duration: 0.3 }}
-              className="flex-1 py-3 text-base font-semibold"
+              className="flex-1 py-3 text-sm sm:text-base font-semibold"
             >
               {role}
             </motion.button>
